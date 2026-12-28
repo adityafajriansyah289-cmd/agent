@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Office 3D — Virtual Workspace for AI Agents</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loader">
+    <div class="loader-content">
+      <div class="spinner"></div>
+      <h2>AI Office 3D</h2>
+      <p>Loading virtual workspace...</p>
+    </div>
+  </div>
+
+  <!-- UI Overlay -->
+  <div id="ui">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="logo">
+        <span class="logo-icon">🏢</span>
+        <span class="logo-text">AI Office 3D</span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Agents</span>
+          <span class="stat-value" id="agent-count">6</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Working</span>
+          <span class="stat-value working" id="working-count">3</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Idle</span>
+          <span class="stat-value idle" id="idle-count">3</span>
+        </div>
+      </div>
+      <div class="controls-hint">
+        <span>🖱️ Drag = Rotate</span>
+        <span>Scroll = Zoom</span>
+        <span>Click Agent = Detail</span>
+      </div>
+    </header>
+
+    <!-- Agent List (left) -->
+    <aside class="sidebar" id="sidebar">
+      <h3>Team Agents</h3>
+      <div id="agent-list"></div>
+    </aside>
+
+    <!-- Agent Detail Panel -->
+    <div id="agent-panel" class="agent-panel hidden">
+      <button class="close-btn" id="close-panel">×</button>
+      <div class="panel-header">
+        <div class="agent-avatar" id="panel-avatar"></div>
+        <div>
+          <h2 id="panel-name">Agent Name</h2>
+          <span class="role" id="panel-role">Role</span>
+        </div>
+      </div>
+      <div class="panel-status">
+        <span class="status-dot" id="panel-status-dot"></span>
+        <span id="panel-status-text">Working</span>
+      </div>
+      <div class="panel-task">
+        <h4>Current Task</h4>
+        <p id="panel-task">Reviewing pull request #128</p>
+      </div>
+      <div class="chat-area">
+        <h4>Chat with Agent</h4>
+        <div class="messages" id="chat-messages"></div>
+        <div class="chat-input">
+          <input type="text" id="chat-input" placeholder="Ketik pesan..." />
+          <button id="send-btn">Kirim</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Info -->
+    <footer class="bottombar">
+      <div class="info">
+        <span id="selected-info">Klik agent untuk melihat detail</span>
+      </div>
+      <div class="actions">
+        <button id="btn-standup" class="btn">📢 Standup</button>
+        <button id="btn-reset" class="btn secondary">🔄 Reset View</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Canvas container -->
+  <div id="canvas-container"></div>
+
+  <!-- Three.js + OrbitControls via CDN -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
