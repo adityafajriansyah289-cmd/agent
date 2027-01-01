@@ -59,8 +59,8 @@ const AGENTS = [
 // ==================== SCENE ====================
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a0c14);
-scene.fog = new THREE.FogExp2(0x0a0c14, 0.018);
+scene.background = new THREE.Color(0x0c1220);
+scene.fog = new THREE.FogExp2(0x0c1220, 0.012);
 
 const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(16, 14, 20);
@@ -167,34 +167,48 @@ function createBuilding() {
   meetZone.position.set(-6, 0.02, 7);
   scene.add(meetZone);
 
-  // Walls
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x161b26, roughness: 0.85 });
-  const accentWall = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+  // Colored walls (lebih hidup)
+  const backMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.75 }); // biru tua
+  const leftMat = new THREE.MeshStandardMaterial({ color: 0x3b1f5e, roughness: 0.75 }); // ungu
+  const rightMat = new THREE.MeshStandardMaterial({ color: 0x1a4d3e, roughness: 0.75 }); // hijau tua
+  const frontMat = new THREE.MeshStandardMaterial({ color: 0x4a3728, roughness: 0.75 }); // coklat hangat
 
   // Back wall
-  const back = new THREE.Mesh(new THREE.BoxGeometry(36, 7.5, 0.4), wallMat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(36, 7.5, 0.4), backMat);
   back.position.set(0, 3.75, -14);
   back.castShadow = true;
   back.receiveShadow = true;
   scene.add(back);
 
   // Left wall
-  const left = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 28), wallMat);
+  const left = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 28), leftMat);
   left.position.set(-18, 3.75, 0);
   scene.add(left);
 
   // Right wall
-  const right = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 28), wallMat);
+  const right = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 28), rightMat);
   right.position.set(18, 3.75, 0);
   scene.add(right);
 
   // Front partial walls
-  const frontL = new THREE.Mesh(new THREE.BoxGeometry(12, 7.5, 0.4), wallMat);
+  const frontL = new THREE.Mesh(new THREE.BoxGeometry(12, 7.5, 0.4), frontMat);
   frontL.position.set(-12, 3.75, 14);
   scene.add(frontL);
-  const frontR = new THREE.Mesh(new THREE.BoxGeometry(10, 7.5, 0.4), wallMat);
+  const frontR = new THREE.Mesh(new THREE.BoxGeometry(10, 7.5, 0.4), frontMat);
   frontR.position.set(13, 3.75, 14);
   scene.add(frontR);
+
+  // Accent stripe on walls
+  const stripeMat = new THREE.MeshBasicMaterial({ color: 0x6366f1 });
+  const stripe1 = new THREE.Mesh(new THREE.BoxGeometry(36, 0.15, 0.42), stripeMat);
+  stripe1.position.set(0, 6.0, -14);
+  scene.add(stripe1);
+  const stripe2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.15, 28), new THREE.MeshBasicMaterial({ color: 0xec4899 }));
+  stripe2.position.set(-18, 6.0, 0);
+  scene.add(stripe2);
+  const stripe3 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.15, 28), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+  stripe3.position.set(18, 6.0, 0);
+  scene.add(stripe3);
 
   // CEO glass partition
   const glass = new THREE.Mesh(
@@ -222,6 +236,129 @@ function createBuilding() {
 
   // Company logo on back wall
   createLogo();
+
+  // City outside
+  createCityscape();
+}
+
+function createCityscape() {
+  // Sky gradient feel - slightly brighter background already set
+
+  // Ground outside (city street)
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(120, 120),
+    new THREE.MeshStandardMaterial({ color: 0x1a1a22, roughness: 0.95 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.05;
+  scene.add(ground);
+
+  // Road
+  const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 80),
+    new THREE.MeshStandardMaterial({ color: 0x2a2a32, roughness: 0.9 })
+  );
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, -0.04, 40);
+  scene.add(road);
+
+  // City buildings outside (behind and sides)
+  const buildingColors = [0x334155, 0x1e3a5f, 0x3b1f5e, 0x1a4d3e, 0x4a3728, 0x1e293b, 0x4c1d95, 0x0f766e];
+  const windowColors = [0xfef08a, 0x93c5fd, 0xf9a8d4, 0xffffff, 0xfde68a];
+
+  function makeBuilding(x, z, w, h, d, color) {
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.15 });
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    b.position.set(x, h / 2, z);
+    b.castShadow = true;
+    b.receiveShadow = true;
+    scene.add(b);
+
+    // Windows
+    const winMat = new THREE.MeshBasicMaterial({ color: windowColors[Math.floor(Math.random() * windowColors.length)] });
+    const cols = Math.max(2, Math.floor(w / 1.2));
+    const rows = Math.max(2, Math.floor(h / 1.5));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (Math.random() > 0.25) {
+          const win = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.45), winMat);
+          win.position.set(
+            x - w/2 + 0.5 + c * (w - 1) / Math.max(1, cols - 1),
+            0.8 + r * (h - 1.2) / Math.max(1, rows - 1),
+            z + d/2 + 0.02
+          );
+          scene.add(win);
+        }
+      }
+    }
+  }
+
+  // Back city row
+  for (let i = -5; i <= 5; i++) {
+    const h = 8 + Math.random() * 18;
+    makeBuilding(i * 9 + (Math.random()-0.5)*2, -28 - Math.random()*8, 4 + Math.random()*3, h, 4 + Math.random()*2, buildingColors[Math.floor(Math.random()*buildingColors.length)]);
+  }
+
+  // Left city
+  for (let i = 0; i < 6; i++) {
+    const h = 6 + Math.random() * 16;
+    makeBuilding(-28 - Math.random()*6, -10 + i * 8, 4 + Math.random()*2, h, 4 + Math.random()*2, buildingColors[Math.floor(Math.random()*buildingColors.length)]);
+  }
+
+  // Right city
+  for (let i = 0; i < 6; i++) {
+    const h = 7 + Math.random() * 15;
+    makeBuilding(28 + Math.random()*6, -8 + i * 8, 4 + Math.random()*2, h, 4 + Math.random()*2, buildingColors[Math.floor(Math.random()*buildingColors.length)]);
+  }
+
+  // Front far buildings
+  for (let i = -3; i <= 3; i++) {
+    if (Math.abs(i) < 1.5) continue;
+    const h = 5 + Math.random() * 12;
+    makeBuilding(i * 10, 32 + Math.random()*5, 3 + Math.random()*2, h, 3 + Math.random()*2, buildingColors[Math.floor(Math.random()*buildingColors.length)]);
+  }
+
+  // Street lights
+  function streetLight(x, z) {
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.1, 4, 8),
+      new THREE.MeshStandardMaterial({ color: 0x334155 })
+    );
+    pole.position.set(x, 2, z);
+    scene.add(pole);
+    const lamp = new THREE.Mesh(
+      new THREE.SphereGeometry(0.25, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    lamp.position.set(x, 4.1, z);
+    scene.add(lamp);
+    const light = new THREE.PointLight(0xfef08a, 0.4, 12);
+    light.position.set(x, 4, z);
+    scene.add(light);
+  }
+  streetLight(-8, 22);
+  streetLight(8, 22);
+  streetLight(-8, 35);
+  streetLight(8, 35);
+
+  // Simple cars (boxes)
+  function car(x, z, color) {
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(1.8, 0.6, 0.9),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.3 })
+    );
+    body.position.set(x, 0.4, z);
+    scene.add(body);
+    const cabin = new THREE.Mesh(
+      new THREE.BoxGeometry(1.0, 0.45, 0.85),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b })
+    );
+    cabin.position.set(x - 0.1, 0.85, z);
+    scene.add(cabin);
+  }
+  car(-3, 25, 0xef4444);
+  car(4, 28, 0x3b82f6);
+  car(-5, 38, 0x22c55e);
 }
 
 function createLogo() {
