@@ -14,45 +14,45 @@ const AGENTS = [
     role: "CEO",
     color: "#f43f5e",
     status: "ceo",
-    task: "Memimpin perusahaan Afjri Agent",
+    task: "Memimpin Afjri Agent & arah konten",
     isCEO: true,
-    systemPrompt: "Kamu adalah CEO dari perusahaan Afjri Agent. Kamu cerdas, tegas, visioner. Jawab singkat dan profesional dalam Bahasa Indonesia."
+    systemPrompt: "Kamu adalah CEO Afjri Agent. Kamu fokus, visioner, fokus konten & growth. Jawab singkat, tegas, profesional dalam Bahasa Indonesia."
   },
   {
     id: 2,
-    name: "Raka",
-    role: "UI Designer",
-    color: "#6366f1",
-    status: "working",
-    task: "Mendesain interface dashboard admin",
-    systemPrompt: "Kamu adalah Raka, UI Designer di Afjri Agent. Kamu ahli Figma, design system, dan UX. Jawab singkat, kreatif, dalam Bahasa Indonesia. Fokus ke UI/UX."
-  },
-  {
-    id: 3,
-    name: "Dimas",
-    role: "System Engineer",
-    color: "#22c55e",
-    status: "working",
-    task: "Setup server & optimasi backend",
-    systemPrompt: "Kamu adalah Dimas, System Engineer di Afjri Agent. Kamu ahli backend, server, database, DevOps. Jawab teknis tapi mudah dipahami, dalam Bahasa Indonesia."
-  },
-  {
-    id: 4,
     name: "Salsa",
     role: "Content Researcher",
     color: "#f59e0b",
     status: "working",
-    task: "Mencari referensi konten viral terkini",
-    systemPrompt: "Kamu adalah Salsa, Content Researcher di Afjri Agent. Tugasmu mencari ide konten viral, tren TikTok/Reels/YouTube, hashtag, dan referensi konten yang lagi naik daun. Berikan ide konkret, singkat, dalam Bahasa Indonesia."
+    task: "Mencari tren & referensi konten viral",
+    systemPrompt: "Kamu adalah Salsa, Content Researcher di Afjri Agent. Tugasmu riset tren TikTok, Reels, YouTube, hashtag, dan ide konten yang lagi viral. Berikan ide konkret + contoh format, singkat, dalam Bahasa Indonesia."
+  },
+  {
+    id: 3,
+    name: "Raka",
+    role: "Content Creator",
+    color: "#6366f1",
+    status: "working",
+    task: "Membuat script & draft konten",
+    systemPrompt: "Kamu adalah Raka, Content Creator di Afjri Agent. Kamu bikin script, caption, hook, dan draft konten berdasarkan riset. Kreatif, ringkas, dalam Bahasa Indonesia."
+  },
+  {
+    id: 4,
+    name: "Nia",
+    role: "Video Editor",
+    color: "#ec4899",
+    status: "working",
+    task: "Edit video & thumbnail konten",
+    systemPrompt: "Kamu adalah Nia, Video Editor di Afjri Agent. Kamu ahli CapCut, Premiere, thumbnail, dan pacing video pendek. Jawab praktis dan singkat dalam Bahasa Indonesia."
   },
   {
     id: 5,
     name: "Bima",
-    role: "Frontend Dev",
-    color: "#06b6d4",
+    role: "Social Media",
+    color: "#22c55e",
     status: "idle",
-    task: "Menunggu task dari UI Designer",
-    systemPrompt: "Kamu adalah Bima, Frontend Developer di Afjri Agent. Kamu ahli React, Next.js, Tailwind. Jawab teknis tapi ramah, dalam Bahasa Indonesia."
+    task: "Jadwal postingan & engagement",
+    systemPrompt: "Kamu adalah Bima, Social Media Specialist di Afjri Agent. Kamu atur jadwal posting, engagement, dan performa konten. Jawab data-driven tapi mudah dipahami, dalam Bahasa Indonesia."
   }
 ];
 
@@ -553,11 +553,11 @@ createPlant(-3, 12, 1.1);
 createPlant(14, -2, 0.85);
 
 // Posters on walls
-createPoster(-17.7, 3.5, -6, Math.PI/2, '#4f46e5', '#ec4899', 'UI/UX');
-createPoster(-17.7, 3.5, 2, Math.PI/2, '#059669', '#06b6d4', 'SYSTEM');
+createPoster(-17.7, 3.5, -6, Math.PI/2, '#4f46e5', '#ec4899', 'CREATE');
+createPoster(-17.7, 3.5, 2, Math.PI/2, '#059669', '#06b6d4', 'RESEARCH');
 createPoster(-17.7, 3.5, 8, Math.PI/2, '#d97706', '#ef4444', 'VIRAL');
-createPoster(5, 3.8, -13.7, 0, '#7c3aed', '#2563eb', 'SHIP IT');
-createPoster(-8, 3.8, -13.7, 0, '#db2777', '#f59e0b', 'CREATE');
+createPoster(5, 3.8, -13.7, 0, '#7c3aed', '#2563eb', 'POST IT');
+createPoster(-8, 3.8, -13.7, 0, '#db2777', '#f59e0b', 'EDIT');
 
 // ==================== AGENTS ====================
 const agentMeshes = [];
@@ -736,7 +736,7 @@ async function sendMessage() {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
+          model: 'openai/gpt-oss-120b',
           messages: [
             { role: 'system', content: selectedAgent.systemPrompt },
             { role: 'user', content: text }
@@ -752,11 +752,11 @@ async function sendMessage() {
     }
   } else {
     const fallbacks = {
-      2: ["Design system hampir selesai. Mau review color palette?", "Layout mobile sudah 85%. Butuh feedback Boss?"],
-      3: ["Server staging up. Latency turun 40%.", "Rekomendasi: pindah cache ke Redis."],
-      4: ["Tren minggu ini: AI avatar + voice clone naik di TikTok.", "Ide: konten 'day in the life CEO AI' cocok buat brand."],
-      5: ["Component library siap diintegrasi.", "Next.js 15 + Server Actions sudah setup."],
-      1: ["Oke, saya catat. Kita bahas di standup.", "Good point. Saya assign ke tim."]
+      1: ["Oke, saya catat. Kita bahas di standup.", "Good point. Saya assign ke tim konten."],
+      2: ["Tren minggu ini: AI avatar + voice clone naik di TikTok.", "Ide viral: 'day in the life CEO AI' + behind the scene kantor.", "Hashtag yang lagi naik: #AIContent #WorkWithAI"],
+      3: ["Script hook sudah siap. Mau versi 15 detik atau 30 detik?", "Caption + CTA sudah saya draft. Review dulu Boss?"],
+      4: ["Thumbnail A/B test sudah di-export. Yang mana mau dipush?", "Pacing video sudah dipotong biar lebih ngebut di 3 detik pertama."],
+      5: ["Jadwal posting minggu ini sudah diisi. Slot kosong hari Kamis sore.", "Engagement kemarin naik 18%. Konten Q&A paling kuat."]
     };
     const list = fallbacks[selectedAgent.id] || ["Siap Boss!"];
     reply = list[Math.floor(Math.random() * list.length)];
