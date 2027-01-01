@@ -3,54 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Office 3D — Virtual Workspace for AI Agents</title>
+  <title>Afjri Agent — AI Office 3D</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
-  <!-- Loading Screen -->
+  <!-- Loading -->
   <div id="loader">
     <div class="loader-content">
       <div class="spinner"></div>
-      <h2>AI Office 3D</h2>
-      <p>Loading virtual workspace...</p>
+      <h2>Afjri Agent</h2>
+      <p>Memuat kantor virtual...</p>
     </div>
   </div>
 
-  <!-- UI Overlay -->
+  <!-- UI -->
   <div id="ui">
     <!-- Top Bar -->
     <header class="topbar">
       <div class="logo">
         <span class="logo-icon">🏢</span>
-        <span class="logo-text">AI Office 3D</span>
+        <div>
+          <div class="logo-text">Afjri Agent</div>
+          <div class="logo-sub">AI Virtual Office</div>
+        </div>
       </div>
       <div class="stats">
         <div class="stat">
-          <span class="stat-label">Agents</span>
-          <span class="stat-value" id="agent-count">6</span>
+          <span class="stat-label">Karyawan</span>
+          <span class="stat-value" id="agent-count">5</span>
         </div>
         <div class="stat">
           <span class="stat-label">Working</span>
-          <span class="stat-value working" id="working-count">3</span>
+          <span class="stat-value working" id="working-count">0</span>
         </div>
         <div class="stat">
           <span class="stat-label">Idle</span>
-          <span class="stat-value idle" id="idle-count">3</span>
+          <span class="stat-value idle" id="idle-count">0</span>
         </div>
       </div>
-      <div class="controls-hint">
-        <span>🖱️ Drag = Rotate</span>
-        <span>Scroll = Zoom</span>
-        <span>Click Agent = Detail</span>
+      <div class="top-actions">
+        <button id="btn-music" class="icon-btn" title="Musik">🎵</button>
+        <button id="btn-settings" class="icon-btn" title="Settings">⚙️</button>
       </div>
     </header>
 
-    <!-- Agent List (left) -->
-    <aside class="sidebar" id="sidebar">
-      <h3>Team Agents</h3>
+    <!-- Sidebar Agents -->
+    <aside class="sidebar">
+      <h3>Tim Afjri Agent</h3>
       <div id="agent-list"></div>
     </aside>
 
@@ -60,7 +62,7 @@
       <div class="panel-header">
         <div class="agent-avatar" id="panel-avatar"></div>
         <div>
-          <h2 id="panel-name">Agent Name</h2>
+          <h2 id="panel-name">Agent</h2>
           <span class="role" id="panel-role">Role</span>
         </div>
       </div>
@@ -69,35 +71,71 @@
         <span id="panel-status-text">Working</span>
       </div>
       <div class="panel-task">
-        <h4>Current Task</h4>
-        <p id="panel-task">Reviewing pull request #128</p>
+        <h4>Tugas Saat Ini</h4>
+        <p id="panel-task">-</p>
       </div>
       <div class="chat-area">
-        <h4>Chat with Agent</h4>
+        <h4>Chat dengan Karyawan</h4>
         <div class="messages" id="chat-messages"></div>
         <div class="chat-input">
-          <input type="text" id="chat-input" placeholder="Ketik pesan..." />
+          <input type="text" id="chat-input" placeholder="Ketik pesan ke karyawan..." />
           <button id="send-btn">Kirim</button>
         </div>
+        <p class="api-note" id="api-note">⚠️ Masukkan Groq API Key di Settings untuk chat AI</p>
       </div>
     </div>
 
-    <!-- Bottom Info -->
+    <!-- Music Panel -->
+    <div id="music-panel" class="music-panel hidden">
+      <button class="close-btn" id="close-music">×</button>
+      <h3>🎵 Musik Kantor</h3>
+      <div class="music-presets">
+        <button data-yt="jfKfPfyJRdk">Lofi Girl</button>
+        <button data-yt="5qap5aO4i9A">Lofi Hip Hop</button>
+        <button data-yt="DWcJFNfaw9c">Coding Music</button>
+        <button data-yt="lTRiuFIWV54">Deep Focus</button>
+        <button data-yt="4xDzrJKXOOY">Synthwave</button>
+      </div>
+      <div class="yt-input">
+        <input type="text" id="yt-url" placeholder="Paste YouTube URL atau Video ID..." />
+        <button id="play-yt">Play</button>
+      </div>
+      <div id="yt-container">
+        <iframe id="yt-player" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <p class="music-hint">Musik dari YouTube. Paste link video apa saja.</p>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="settings-panel hidden">
+      <button class="close-btn" id="close-settings">×</button>
+      <h3>⚙️ Settings</h3>
+      <div class="setting-group">
+        <label>Groq API Key (Gratis)</label>
+        <input type="password" id="groq-key" placeholder="gsk_..." />
+        <p class="hint">Ambil gratis di <a href="https://console.groq.com" target="_blank">console.groq.com</a></p>
+      </div>
+      <div class="setting-group">
+        <label>Nama CEO (Kamu)</label>
+        <input type="text" id="ceo-name" placeholder="Nama kamu" value="Boss" />
+      </div>
+      <button id="save-settings" class="btn primary">Simpan</button>
+    </div>
+
+    <!-- Bottom Bar -->
     <footer class="bottombar">
       <div class="info">
-        <span id="selected-info">Klik agent untuk melihat detail</span>
+        <span id="selected-info">Klik karyawan untuk chat • Drag untuk putar kamera</span>
       </div>
       <div class="actions">
-        <button id="btn-standup" class="btn">📢 Standup</button>
+        <button id="btn-standup" class="btn">📢 Standup Meeting</button>
         <button id="btn-reset" class="btn secondary">🔄 Reset View</button>
       </div>
     </footer>
   </div>
 
-  <!-- Canvas container -->
   <div id="canvas-container"></div>
 
-  <!-- Three.js + OrbitControls via CDN -->
   <script type="importmap">
   {
     "imports": {

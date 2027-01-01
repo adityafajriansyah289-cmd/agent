@@ -1,37 +1,71 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-// ==================== DATA ====================
+// ==================== COMPANY DATA ====================
+const COMPANY = "Afjri Agent";
+
+let ceoName = localStorage.getItem('afjri_ceo') || "Boss";
+let groqKey = localStorage.getItem('afjri_groq') || "";
+
 const AGENTS = [
-  { id: 1, name: 'Nova', role: 'Frontend Engineer', color: '#6366f1', status: 'working', task: 'Implementing new dashboard components' },
-  { id: 2, name: 'Atlas', role: 'Backend Engineer', color: '#22c55e', status: 'working', task: 'Optimizing database queries for user service' },
-  { id: 3, name: 'Luna', role: 'AI Researcher', color: '#ec4899', status: 'idle', task: 'Waiting for next experiment batch' },
-  { id: 4, name: 'Orion', role: 'DevOps', color: '#f59e0b', status: 'working', task: 'Deploying staging environment' },
-  { id: 5, name: 'Pixel', role: 'UI/UX Designer', color: '#06b6d4', status: 'idle', task: 'Reviewing design system tokens' },
-  { id: 6, name: 'Cipher', role: 'Security Analyst', color: '#8b5cf6', status: 'idle', task: 'Scanning dependency vulnerabilities' },
+  {
+    id: 1,
+    name: ceoName,
+    role: "CEO",
+    color: "#f43f5e",
+    status: "ceo",
+    task: "Memimpin perusahaan Afjri Agent",
+    isCEO: true,
+    systemPrompt: "Kamu adalah CEO dari perusahaan Afjri Agent. Kamu cerdas, tegas, visioner. Jawab singkat dan profesional dalam Bahasa Indonesia."
+  },
+  {
+    id: 2,
+    name: "Raka",
+    role: "UI Designer",
+    color: "#6366f1",
+    status: "working",
+    task: "Mendesain interface dashboard admin",
+    systemPrompt: "Kamu adalah Raka, UI Designer di Afjri Agent. Kamu ahli Figma, design system, dan UX. Jawab singkat, kreatif, dalam Bahasa Indonesia. Fokus ke UI/UX."
+  },
+  {
+    id: 3,
+    name: "Dimas",
+    role: "System Engineer",
+    color: "#22c55e",
+    status: "working",
+    task: "Setup server & optimasi backend",
+    systemPrompt: "Kamu adalah Dimas, System Engineer di Afjri Agent. Kamu ahli backend, server, database, DevOps. Jawab teknis tapi mudah dipahami, dalam Bahasa Indonesia."
+  },
+  {
+    id: 4,
+    name: "Salsa",
+    role: "Content Researcher",
+    color: "#f59e0b",
+    status: "working",
+    task: "Mencari referensi konten viral terkini",
+    systemPrompt: "Kamu adalah Salsa, Content Researcher di Afjri Agent. Tugasmu mencari ide konten viral, tren TikTok/Reels/YouTube, hashtag, dan referensi konten yang lagi naik daun. Berikan ide konkret, singkat, dalam Bahasa Indonesia."
+  },
+  {
+    id: 5,
+    name: "Bima",
+    role: "Frontend Dev",
+    color: "#06b6d4",
+    status: "idle",
+    task: "Menunggu task dari UI Designer",
+    systemPrompt: "Kamu adalah Bima, Frontend Developer di Afjri Agent. Kamu ahli React, Next.js, Tailwind. Jawab teknis tapi ramah, dalam Bahasa Indonesia."
+  }
 ];
 
-const AGENT_REPLIES = [
-  "Sedang mengerjakan task ini, progress bagus!",
-  "Saya butuh review dari lead untuk bagian ini.",
-  "Hampir selesai, estimasi 20 menit lagi.",
-  "Ada blocker di API response, lagi debug.",
-  "Sudah push ke branch feature, silakan cek PR.",
-  "Oke, saya catat. Akan saya prioritaskan.",
-  "Status update: 70% complete.",
-  "Bisa dibantu dengan context tambahan?",
-];
-
-// ==================== SCENE SETUP ====================
+// ==================== SCENE ====================
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0f1117);
-scene.fog = new THREE.Fog(0x0f1117, 25, 55);
+scene.background = new THREE.Color(0x0b0d13);
+scene.fog = new THREE.Fog(0x0b0d13, 28, 60);
 
 const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(12, 14, 16);
+camera.position.set(14, 15, 18);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
@@ -40,189 +74,187 @@ container.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.08;
+controls.dampingFactor = 0.07;
 controls.minDistance = 8;
-controls.maxDistance = 35;
-controls.maxPolarAngle = Math.PI / 2.1;
+controls.maxDistance = 40;
+controls.maxPolarAngle = Math.PI / 2.15;
 controls.target.set(0, 0, 0);
 
-// ==================== LIGHTS ====================
-const ambient = new THREE.AmbientLight(0x404060, 0.6);
-scene.add(ambient);
+// Lights
+scene.add(new THREE.AmbientLight(0x404060, 0.55));
+const dir = new THREE.DirectionalLight(0xffffff, 1.15);
+dir.position.set(12, 22, 10);
+dir.castShadow = true;
+dir.shadow.mapSize.set(2048, 2048);
+dir.shadow.camera.near = 1;
+dir.shadow.camera.far = 55;
+dir.shadow.camera.left = -22;
+dir.shadow.camera.right = 22;
+dir.shadow.camera.top = 22;
+dir.shadow.camera.bottom = -22;
+scene.add(dir);
 
-const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
-dirLight.position.set(10, 20, 8);
-dirLight.castShadow = true;
-dirLight.shadow.mapSize.set(2048, 2048);
-dirLight.shadow.camera.near = 1;
-dirLight.shadow.camera.far = 50;
-dirLight.shadow.camera.left = -20;
-dirLight.shadow.camera.right = 20;
-dirLight.shadow.camera.top = 20;
-dirLight.shadow.camera.bottom = -20;
-scene.add(dirLight);
+const p1 = new THREE.PointLight(0x6366f1, 0.35, 28);
+p1.position.set(-7, 4, -5);
+scene.add(p1);
+const p2 = new THREE.PointLight(0xf43f5e, 0.3, 20);
+p2.position.set(9, 4, 6);
+scene.add(p2);
 
-const point1 = new THREE.PointLight(0x6366f1, 0.4, 30);
-point1.position.set(-6, 4, -4);
-scene.add(point1);
-
-const point2 = new THREE.PointLight(0x22c55e, 0.3, 25);
-point2.position.set(6, 4, 4);
-scene.add(point2);
-
-// ==================== OFFICE FLOOR ====================
+// ==================== BUILD OFFICE ====================
 function createOffice() {
-  const floorGeo = new THREE.PlaneGeometry(28, 20);
-  const floorMat = new THREE.MeshStandardMaterial({
-    color: 0x1e2230,
-    roughness: 0.85,
-    metalness: 0.1,
-  });
-  const floor = new THREE.Mesh(floorGeo, floorMat);
+  // Floor
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(32, 24),
+    new THREE.MeshStandardMaterial({ color: 0x151922, roughness: 0.88 })
+  );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  // Grid helper subtle
-  const grid = new THREE.GridHelper(28, 28, 0x2a2e3a, 0x1a1d27);
+  const grid = new THREE.GridHelper(32, 32, 0x222833, 0x181c26);
   grid.position.y = 0.01;
   scene.add(grid);
 
-  // Walls
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x161922, roughness: 0.9 });
-  
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x12151e, roughness: 0.9 });
+
   // Back wall
-  const backWall = new THREE.Mesh(new THREE.BoxGeometry(28, 6, 0.3), wallMat);
-  backWall.position.set(0, 3, -10);
-  backWall.castShadow = true;
-  backWall.receiveShadow = true;
-  scene.add(backWall);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(32, 7, 0.35), wallMat);
+  back.position.set(0, 3.5, -12);
+  back.castShadow = true;
+  scene.add(back);
 
   // Left wall
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6, 20), wallMat);
-  leftWall.position.set(-14, 3, 0);
-  leftWall.castShadow = true;
-  leftWall.receiveShadow = true;
-  scene.add(leftWall);
+  const left = new THREE.Mesh(new THREE.BoxGeometry(0.35, 7, 24), wallMat);
+  left.position.set(-16, 3.5, 0);
+  scene.add(left);
 
   // Right wall
-  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6, 20), wallMat);
-  rightWall.position.set(14, 3, 0);
-  rightWall.castShadow = true;
-  rightWall.receiveShadow = true;
-  scene.add(rightWall);
+  const right = new THREE.Mesh(new THREE.BoxGeometry(0.35, 7, 24), wallMat);
+  right.position.set(16, 3.5, 0);
+  scene.add(right);
 
-  // Ceiling (partial)
-  const ceiling = new THREE.Mesh(
-    new THREE.PlaneGeometry(28, 20),
-    new THREE.MeshStandardMaterial({ color: 0x12151e, side: THREE.DoubleSide })
+  // Divider for CEO room (glass-ish)
+  const divider = new THREE.Mesh(
+    new THREE.BoxGeometry(0.15, 5.5, 8),
+    new THREE.MeshStandardMaterial({ color: 0x1e2433, transparent: true, opacity: 0.7 })
   );
-  ceiling.rotation.x = Math.PI / 2;
-  ceiling.position.y = 6;
-  scene.add(ceiling);
+  divider.position.set(7, 2.75, 4);
+  scene.add(divider);
+
+  // CEO room floor accent
+  const ceoFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(8, 9),
+    new THREE.MeshStandardMaterial({ color: 0x1a1220, roughness: 0.7 })
+  );
+  ceoFloor.rotation.x = -Math.PI / 2;
+  ceoFloor.position.set(11.5, 0.02, 5);
+  scene.add(ceoFloor);
 }
 
-// ==================== FURNITURE ====================
-function createDesk(x, z, rotation = 0) {
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  group.rotation.y = rotation;
+function createDesk(x, z, rot = 0, isCEO = false) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = rot;
 
-  // Desktop
-  const deskTop = new THREE.Mesh(
-    new THREE.BoxGeometry(2.2, 0.08, 1.1),
-    new THREE.MeshStandardMaterial({ color: 0x3d4455, roughness: 0.4 })
+  const topColor = isCEO ? 0x4a3040 : 0x3a4155;
+  const top = new THREE.Mesh(
+    new THREE.BoxGeometry(isCEO ? 2.6 : 2.1, 0.09, isCEO ? 1.3 : 1.05),
+    new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.35 })
   );
-  deskTop.position.y = 0.75;
-  deskTop.castShadow = true;
-  deskTop.receiveShadow = true;
-  group.add(deskTop);
+  top.position.y = isCEO ? 0.82 : 0.74;
+  top.castShadow = true;
+  top.receiveShadow = true;
+  g.add(top);
 
-  // Legs
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x2a2e3a });
-  const legPositions = [[-0.95, 0.375, -0.45], [0.95, 0.375, -0.45], [-0.95, 0.375, 0.45], [0.95, 0.375, 0.45]];
-  legPositions.forEach(([lx, ly, lz]) => {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.75, 0.08), legMat);
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x252a36 });
+  const legs = isCEO
+    ? [[-1.15,0.41,-0.55],[1.15,0.41,-0.55],[-1.15,0.41,0.55],[1.15,0.41,0.55]]
+    : [[-0.9,0.37,-0.42],[0.9,0.37,-0.42],[-0.9,0.37,0.42],[0.9,0.37,0.42]];
+  legs.forEach(([lx,ly,lz]) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, isCEO ? 0.82 : 0.74, 0.08), legMat);
     leg.position.set(lx, ly, lz);
     leg.castShadow = true;
-    group.add(leg);
+    g.add(leg);
   });
 
   // Monitor
-  const monitor = new THREE.Mesh(
-    new THREE.BoxGeometry(0.9, 0.55, 0.06),
-    new THREE.MeshStandardMaterial({ color: 0x111318 })
+  const mon = new THREE.Mesh(
+    new THREE.BoxGeometry(isCEO ? 1.1 : 0.85, isCEO ? 0.65 : 0.52, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0x0e1016 })
   );
-  monitor.position.set(0, 1.15, -0.35);
-  monitor.castShadow = true;
-  group.add(monitor);
+  mon.position.set(0, isCEO ? 1.3 : 1.12, isCEO ? -0.4 : -0.32);
+  mon.castShadow = true;
+  g.add(mon);
 
-  // Screen glow
   const screen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.8, 0.45),
-    new THREE.MeshBasicMaterial({ color: 0x1e3a5f })
+    new THREE.PlaneGeometry(isCEO ? 1.0 : 0.75, isCEO ? 0.55 : 0.42),
+    new THREE.MeshBasicMaterial({ color: isCEO ? 0x3b1a2a : 0x1a2a4a })
   );
-  screen.position.set(0, 1.15, -0.31);
-  group.add(screen);
+  screen.position.set(0, isCEO ? 1.3 : 1.12, isCEO ? -0.36 : -0.28);
+  g.add(screen);
 
-  // Keyboard
-  const kb = new THREE.Mesh(
-    new THREE.BoxGeometry(0.55, 0.03, 0.22),
-    new THREE.MeshStandardMaterial({ color: 0x22262f })
-  );
-  kb.position.set(0, 0.81, 0.05);
-  group.add(kb);
-
-  scene.add(group);
-  return group;
+  scene.add(g);
+  return g;
 }
 
 function createMeetingTable() {
-  const group = new THREE.Group();
-  group.position.set(0, 0, 5.5);
+  const g = new THREE.Group();
+  g.position.set(-5, 0, 6);
 
   const table = new THREE.Mesh(
-    new THREE.BoxGeometry(4, 0.1, 1.6),
-    new THREE.MeshStandardMaterial({ color: 0x3d4455, roughness: 0.35 })
+    new THREE.BoxGeometry(4.2, 0.1, 1.7),
+    new THREE.MeshStandardMaterial({ color: 0x3a4155, roughness: 0.4 })
   );
-  table.position.y = 0.7;
+  table.position.y = 0.72;
   table.castShadow = true;
   table.receiveShadow = true;
-  group.add(table);
+  g.add(table);
 
-  // Legs
-  [[-1.7, 0.35, -0.6], [1.7, 0.35, -0.6], [-1.7, 0.35, 0.6], [1.7, 0.35, 0.6]].forEach(([x, y, z]) => {
+  [[-1.8,0.36,-0.65],[1.8,0.36,-0.65],[-1.8,0.36,0.65],[1.8,0.36,0.65]].forEach(([x,y,z]) => {
     const leg = new THREE.Mesh(
-      new THREE.BoxGeometry(0.1, 0.7, 0.1),
-      new THREE.MeshStandardMaterial({ color: 0x2a2e3a })
+      new THREE.BoxGeometry(0.1, 0.72, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x252a36 })
     );
     leg.position.set(x, y, z);
     leg.castShadow = true;
-    group.add(leg);
+    g.add(leg);
   });
-
-  scene.add(group);
+  scene.add(g);
 }
 
 function createPlant(x, z) {
   const pot = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.25, 0.3, 0.4, 12),
+    new THREE.CylinderGeometry(0.22, 0.28, 0.35, 10),
     new THREE.MeshStandardMaterial({ color: 0x4a3728 })
   );
-  pot.position.set(x, 0.2, z);
+  pot.position.set(x, 0.18, z);
   pot.castShadow = true;
   scene.add(pot);
 
-  const leaves = new THREE.Mesh(
-    new THREE.SphereGeometry(0.45, 8, 8),
+  const leaf = new THREE.Mesh(
+    new THREE.SphereGeometry(0.4, 8, 8),
     new THREE.MeshStandardMaterial({ color: 0x2d6a4f, flatShading: true })
   );
-  leaves.position.set(x, 0.7, z);
-  leaves.castShadow = true;
-  scene.add(leaves);
+  leaf.position.set(x, 0.65, z);
+  leaf.castShadow = true;
+  scene.add(leaf);
 }
 
-// ==================== AGENTS (3D Characters) ====================
+// Build world
+createOffice();
+createDesk(-9, -5);
+createDesk(-5, -5);
+createDesk(-1, -5);
+createDesk(-9, -8.5, Math.PI);
+createDesk(11.5, 5, 0, true); // CEO desk
+createMeetingTable();
+createPlant(-14, 9);
+createPlant(14, -9);
+createPlant(-14, -9);
+createPlant(5, 10);
+
+// ==================== AGENTS ====================
 const agentMeshes = [];
 const agentData = [];
 
@@ -231,62 +263,57 @@ function createAgent(agent, x, z) {
   group.position.set(x, 0, z);
   group.userData = { id: agent.id, agent };
 
-  // Body
   const body = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.28, 0.55, 4, 12),
+    new THREE.CapsuleGeometry(0.27, 0.52, 4, 12),
     new THREE.MeshStandardMaterial({ color: agent.color, roughness: 0.4 })
   );
-  body.position.y = 0.85;
+  body.position.y = 0.82;
   body.castShadow = true;
   group.add(body);
 
-  // Head
   const head = new THREE.Mesh(
-    new THREE.SphereGeometry(0.22, 16, 16),
-    new THREE.MeshStandardMaterial({ color: 0xf5d0c5, roughness: 0.6 })
+    new THREE.SphereGeometry(0.2, 16, 16),
+    new THREE.MeshStandardMaterial({ color: 0xf5d0c5, roughness: 0.55 })
   );
-  head.position.y = 1.45;
+  head.position.y = 1.38;
   head.castShadow = true;
   group.add(head);
 
-  // Eyes
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
-  const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), eyeMat);
-  leftEye.position.set(-0.08, 1.48, 0.18);
-  group.add(leftEye);
-  const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), eyeMat);
-  rightEye.position.set(0.08, 1.48, 0.18);
-  group.add(rightEye);
+  [-0.07, 0.07].forEach(ex => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), eyeMat);
+    eye.position.set(ex, 1.4, 0.17);
+    group.add(eye);
+  });
 
-  // Name label (sprite-like using CSS2D would be better, but keep simple with canvas texture)
+  // Name label
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 64;
+  canvas.width = 256; canvas.height = 64;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillStyle = 'rgba(0,0,0,0.75)';
+  ctx.beginPath();
   ctx.roundRect(0, 0, 256, 64, 12);
   ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 28px Inter, sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 26px Inter, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(agent.name, 128, 42);
+  ctx.fillText(agent.name, 128, 40);
 
-  const texture = new THREE.CanvasTexture(canvas);
-  const labelMat = new THREE.SpriteMaterial({ map: texture, transparent: true });
-  const label = new THREE.Sprite(labelMat);
-  label.scale.set(1.6, 0.4, 1);
-  label.position.y = 1.9;
+  const tex = new THREE.CanvasTexture(canvas);
+  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  label.scale.set(1.5, 0.38, 1);
+  label.position.y = 1.82;
   group.add(label);
 
-  // Status indicator (small sphere above head)
-  const statusColor = agent.status === 'working' ? 0x22c55e : agent.status === 'meeting' ? 0xf59e0b : 0x64748b;
-  const statusBall = new THREE.Mesh(
-    new THREE.SphereGeometry(0.08, 8, 8),
+  // Status ball
+  const statusColor = agent.status === 'working' ? 0x22c55e : agent.status === 'meeting' ? 0xf59e0b : agent.status === 'ceo' ? 0xf43f5e : 0x64748b;
+  const ball = new THREE.Mesh(
+    new THREE.SphereGeometry(0.075, 8, 8),
     new THREE.MeshBasicMaterial({ color: statusColor })
   );
-  statusBall.position.y = 1.75;
-  group.add(statusBall);
-  group.userData.statusBall = statusBall;
+  ball.position.y = 1.68;
+  group.add(ball);
+  group.userData.statusBall = ball;
 
   scene.add(group);
   agentMeshes.push(group);
@@ -297,42 +324,20 @@ function createAgent(agent, x, z) {
     baseZ: z,
     targetX: x,
     targetZ: z,
-    speed: 0.008 + Math.random() * 0.006,
-    idleTimer: Math.random() * 5,
-    walkTimer: 0,
+    speed: 0.007 + Math.random() * 0.005,
+    idleTimer: Math.random() * 4
   });
-
-  return group;
 }
 
-// ==================== BUILD SCENE ====================
-createOffice();
-
-// Desks layout
-createDesk(-8, -4);
-createDesk(-4.5, -4);
-createDesk(-1, -4);
-createDesk(3, -4);
-createDesk(7, -4);
-
-createDesk(-8, -7.5, Math.PI);
-createDesk(-4.5, -7.5, Math.PI);
-createDesk(-1, -7.5, Math.PI);
-
-createMeetingTable();
-createPlant(-12, 7);
-createPlant(12, 7);
-createPlant(-12, -8);
-createPlant(12, -8);
-
-// Place agents
+// Positions
 const positions = [
-  [-8, -3.2], [-4.5, -3.2], [-1, -3.2],
-  [3, -3.2], [7, -3.2], [0, 4.2]
+  [11.5, 3.8],   // CEO
+  [-9, -4.2],    // UI
+  [-5, -4.2],    // System
+  [-1, -4.2],    // Content
+  [-9, -7.7]     // Frontend
 ];
-AGENTS.forEach((agent, i) => {
-  createAgent(agent, positions[i][0], positions[i][1]);
-});
+AGENTS.forEach((a, i) => createAgent(a, positions[i][0], positions[i][1]));
 
 // ==================== UI LOGIC ====================
 let selectedAgent = null;
@@ -353,11 +358,10 @@ function updateAgentList() {
       </div>
       <div class="status-dot ${agent.status}"></div>
     `;
-    item.addEventListener('click', () => selectAgent(agent.id));
+    item.onclick = () => selectAgent(agent.id);
     list.appendChild(item);
   });
 
-  // Update counts
   const working = AGENTS.filter(a => a.status === 'working').length;
   const idle = AGENTS.filter(a => a.status === 'idle').length;
   document.getElementById('working-count').textContent = working;
@@ -370,86 +374,175 @@ function selectAgent(id) {
   if (!agent) return;
   selectedAgent = agent;
 
-  // Panel
-  const panel = document.getElementById('agent-panel');
-  panel.classList.remove('hidden');
+  document.getElementById('agent-panel').classList.remove('hidden');
+  document.getElementById('music-panel').classList.add('hidden');
+  document.getElementById('settings-panel').classList.add('hidden');
+
   document.getElementById('panel-avatar').style.background = agent.color;
   document.getElementById('panel-avatar').textContent = agent.name[0];
   document.getElementById('panel-name').textContent = agent.name;
   document.getElementById('panel-role').textContent = agent.role;
-  document.getElementById('panel-status-text').textContent = agent.status.charAt(0).toUpperCase() + agent.status.slice(1);
+  document.getElementById('panel-status-text').textContent = agent.status === 'ceo' ? 'CEO' : agent.status.charAt(0).toUpperCase() + agent.status.slice(1);
   document.getElementById('panel-status-dot').className = 'status-dot ' + agent.status;
   document.getElementById('panel-task').textContent = agent.task;
-  document.getElementById('selected-info').textContent = `Selected: ${agent.name} — ${agent.role}`;
+  document.getElementById('selected-info').textContent = `${agent.name} • ${agent.role}`;
 
-  // Clear chat
   document.getElementById('chat-messages').innerHTML = `
-    <div class="message agent">Halo! Saya ${agent.name}. Ada yang bisa saya bantu?<span class="time">sekarang</span></div>
+    <div class="message agent">Halo Boss! Saya ${agent.name} (${agent.role}). Ada yang bisa dibantu?<span class="time">sekarang</span></div>
   `;
 
+  document.getElementById('api-note').style.display = groqKey ? 'none' : 'block';
   updateAgentList();
 
-  // Focus camera slightly toward agent
   const mesh = agentMeshes.find(m => m.userData.id === id);
-  if (mesh) {
-    controls.target.lerp(mesh.position.clone().add(new THREE.Vector3(0, 1, 0)), 0.3);
-  }
+  if (mesh) controls.target.lerp(mesh.position.clone().add(new THREE.Vector3(0, 1, 0)), 0.35);
 }
 
-document.getElementById('close-panel').addEventListener('click', () => {
+document.getElementById('close-panel').onclick = () => {
   document.getElementById('agent-panel').classList.add('hidden');
   selectedAgent = null;
-  document.getElementById('selected-info').textContent = 'Klik agent untuk melihat detail';
+  document.getElementById('selected-info').textContent = 'Klik karyawan untuk chat • Drag untuk putar kamera';
   updateAgentList();
-});
+};
 
-// Chat
-document.getElementById('send-btn').addEventListener('click', sendMessage);
-document.getElementById('chat-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') sendMessage();
-});
-
-function sendMessage() {
+// ==================== CHAT (GROQ FREE) ====================
+async function sendMessage() {
   const input = document.getElementById('chat-input');
   const text = input.value.trim();
   if (!text || !selectedAgent) return;
 
-  const messages = document.getElementById('chat-messages');
-  messages.innerHTML += `<div class="message user">${text}<span class="time">sekarang</span></div>`;
+  const messagesEl = document.getElementById('chat-messages');
+  messagesEl.innerHTML += `<div class="message user">${text}<span class="time">sekarang</span></div>`;
   input.value = '';
+  messagesEl.scrollTop = messagesEl.scrollHeight;
 
-  // Fake reply
-  setTimeout(() => {
-    const reply = AGENT_REPLIES[Math.floor(Math.random() * AGENT_REPLIES.length)];
-    messages.innerHTML += `<div class="message agent">${reply}<span class="time">sekarang</span></div>`;
-    messages.scrollTop = messages.scrollHeight;
-  }, 600 + Math.random() * 800);
+  // Loading
+  const loadingId = 'loading-' + Date.now();
+  messagesEl.innerHTML += `<div class="message agent" id="${loadingId}">Sedang mengetik...<span class="time">...</span></div>`;
+  messagesEl.scrollTop = messagesEl.scrollHeight;
 
-  messages.scrollTop = messages.scrollHeight;
+  let reply = "";
+
+  if (groqKey) {
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${groqKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile',
+          messages: [
+            { role: 'system', content: selectedAgent.systemPrompt },
+            { role: 'user', content: text }
+          ],
+          max_tokens: 300,
+          temperature: 0.7
+        })
+      });
+      const data = await res.json();
+      if (data.choices && data.choices[0]) {
+        reply = data.choices[0].message.content.trim();
+      } else {
+        reply = data.error?.message || "Maaf, gagal mendapat respons dari AI.";
+      }
+    } catch (e) {
+      reply = "Error koneksi ke Groq. Cek API Key atau internet.";
+    }
+  } else {
+    // Fallback dummy replies
+    const fallbacks = {
+      2: ["Saya lagi refine design system. Warna primary-nya mau lebih bold atau soft?", "Layout mobile-first sudah 80%. Butuh feedback Boss?"],
+      3: ["Server staging sudah up. Latency turun 40%.", "Saya rekomendasikan pindah ke Redis untuk cache session."],
+      4: ["Tren minggu ini: AI avatar + voice clone lagi naik di TikTok. Mau saya buatkan brief?", "Konten 'day in the life CEO AI' lagi viral. Cocok buat Afjri Agent."],
+      5: ["Component library hampir selesai. Siap diintegrasi.", "Next.js 15 + Server Actions sudah saya setup."],
+      1: ["Oke, saya catat. Kita bahas di standup.", "Good point. Saya assign ke tim."]
+    };
+    const list = fallbacks[selectedAgent.id] || ["Siap Boss, saya kerjakan."];
+    reply = list[Math.floor(Math.random() * list.length)];
+  }
+
+  document.getElementById(loadingId)?.remove();
+  messagesEl.innerHTML += `<div class="message agent">${reply}<span class="time">sekarang</span></div>`;
+  messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
-// Standup button
-document.getElementById('btn-standup').addEventListener('click', () => {
+document.getElementById('send-btn').onclick = sendMessage;
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+// ==================== MUSIC ====================
+document.getElementById('btn-music').onclick = () => {
+  document.getElementById('music-panel').classList.toggle('hidden');
+  document.getElementById('agent-panel').classList.add('hidden');
+  document.getElementById('settings-panel').classList.add('hidden');
+};
+document.getElementById('close-music').onclick = () => {
+  document.getElementById('music-panel').classList.add('hidden');
+};
+
+function playYoutube(idOrUrl) {
+  let id = idOrUrl;
+  if (idOrUrl.includes('youtube.com') || idOrUrl.includes('youtu.be')) {
+    const match = idOrUrl.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+    id = match ? match[1] : idOrUrl;
+  }
+  document.getElementById('yt-player').src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+}
+
+document.querySelectorAll('.music-presets button').forEach(btn => {
+  btn.onclick = () => playYoutube(btn.dataset.yt);
+});
+document.getElementById('play-yt').onclick = () => {
+  const val = document.getElementById('yt-url').value.trim();
+  if (val) playYoutube(val);
+};
+
+// ==================== SETTINGS ====================
+document.getElementById('btn-settings').onclick = () => {
+  document.getElementById('settings-panel').classList.toggle('hidden');
+  document.getElementById('agent-panel').classList.add('hidden');
+  document.getElementById('music-panel').classList.add('hidden');
+  document.getElementById('groq-key').value = groqKey;
+  document.getElementById('ceo-name').value = ceoName;
+};
+document.getElementById('close-settings').onclick = () => {
+  document.getElementById('settings-panel').classList.add('hidden');
+};
+document.getElementById('save-settings').onclick = () => {
+  groqKey = document.getElementById('groq-key').value.trim();
+  ceoName = document.getElementById('ceo-name').value.trim() || "Boss";
+  localStorage.setItem('afjri_groq', groqKey);
+  localStorage.setItem('afjri_ceo', ceoName);
+  AGENTS[0].name = ceoName;
+  document.getElementById('settings-panel').classList.add('hidden');
+  updateAgentList();
+  alert('Settings disimpan!');
+};
+
+// ==================== STANDUP & RESET ====================
+document.getElementById('btn-standup').onclick = () => {
   AGENTS.forEach(a => {
-    if (Math.random() > 0.4) a.status = 'meeting';
+    if (!a.isCEO) a.status = 'meeting';
   });
-  // Move some agents to meeting table
   agentData.forEach((ad, i) => {
-    if (AGENTS[i].status === 'meeting') {
-      ad.targetX = (Math.random() - 0.5) * 3;
-      ad.targetZ = 4.5 + (Math.random() - 0.5) * 1.2;
+    if (!AGENTS[i].isCEO) {
+      ad.targetX = -5 + (Math.random() - 0.5) * 3;
+      ad.targetZ = 5.5 + (Math.random() - 0.5) * 1.5;
     }
   });
   updateStatuses();
   updateAgentList();
-  document.getElementById('selected-info').textContent = '📢 Standup meeting dimulai!';
-});
+  document.getElementById('selected-info').textContent = '📢 Standup Meeting dimulai di meja meeting!';
+};
 
-document.getElementById('btn-reset').addEventListener('click', () => {
-  camera.position.set(12, 14, 16);
+document.getElementById('btn-reset').onclick = () => {
+  camera.position.set(14, 15, 18);
   controls.target.set(0, 0, 0);
   AGENTS.forEach(a => {
-    a.status = Math.random() > 0.5 ? 'working' : 'idle';
+    if (!a.isCEO) a.status = Math.random() > 0.4 ? 'working' : 'idle';
   });
   agentData.forEach((ad, i) => {
     ad.targetX = ad.baseX;
@@ -457,24 +550,24 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   });
   updateStatuses();
   updateAgentList();
-});
+};
 
 function updateStatuses() {
   agentData.forEach((ad, i) => {
-    const status = AGENTS[i].status;
-    const color = status === 'working' ? 0x22c55e : status === 'meeting' ? 0xf59e0b : 0x64748b;
-    ad.mesh.userData.statusBall.material.color.setHex(color);
+    const s = AGENTS[i].status;
+    const c = s === 'working' ? 0x22c55e : s === 'meeting' ? 0xf59e0b : s === 'ceo' ? 0xf43f5e : 0x64748b;
+    ad.mesh.userData.statusBall.material.color.setHex(c);
   });
 }
 
-// Click detection
-renderer.domElement.addEventListener('pointerdown', (event) => {
-  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+// Click agents
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(mouse, camera);
-  const intersects = raycaster.intersectObjects(agentMeshes, true);
-  if (intersects.length > 0) {
-    let obj = intersects[0].object;
+  const hits = raycaster.intersectObjects(agentMeshes, true);
+  if (hits.length) {
+    let obj = hits[0].object;
     while (obj.parent && !obj.userData.id) obj = obj.parent;
     if (obj.userData.id) selectAgent(obj.userData.id);
   }
@@ -482,48 +575,39 @@ renderer.domElement.addEventListener('pointerdown', (event) => {
 
 // ==================== ANIMATION ====================
 function animateAgents(delta) {
-  agentData.forEach((ad) => {
+  agentData.forEach(ad => {
+    if (ad.data.isCEO) return; // CEO stays in room
     ad.idleTimer -= delta;
-    ad.walkTimer -= delta;
-
-    // Random walk when idle or sometimes
     if (ad.idleTimer <= 0 && ad.data.status !== 'meeting') {
-      if (Math.random() > 0.6) {
-        ad.targetX = ad.baseX + (Math.random() - 0.5) * 2.5;
-        ad.targetZ = ad.baseZ + (Math.random() - 0.5) * 1.8;
+      if (Math.random() > 0.55) {
+        ad.targetX = ad.baseX + (Math.random() - 0.5) * 2.2;
+        ad.targetZ = ad.baseZ + (Math.random() - 0.5) * 1.6;
       }
-      ad.idleTimer = 3 + Math.random() * 6;
+      ad.idleTimer = 3 + Math.random() * 5;
     }
-
-    // Move toward target
     const dx = ad.targetX - ad.mesh.position.x;
     const dz = ad.targetZ - ad.mesh.position.z;
-    const dist = Math.sqrt(dx * dx + dz * dz);
-
-    if (dist > 0.05) {
-      ad.mesh.position.x += (dx / dist) * ad.speed * 60 * delta;
-      ad.mesh.position.z += (dz / dist) * ad.speed * 60 * delta;
-      // Face direction
+    const dist = Math.sqrt(dx*dx + dz*dz);
+    if (dist > 0.06) {
+      ad.mesh.position.x += (dx/dist) * ad.speed * 60 * delta;
+      ad.mesh.position.z += (dz/dist) * ad.speed * 60 * delta;
       ad.mesh.rotation.y = Math.atan2(dx, dz);
-      // Bobbing walk
-      ad.mesh.position.y = Math.sin(Date.now() * 0.01) * 0.03;
+      ad.mesh.position.y = Math.sin(Date.now() * 0.012) * 0.025;
     } else {
       ad.mesh.position.y = 0;
     }
   });
 }
 
-// Random status change
 setInterval(() => {
   const idx = Math.floor(Math.random() * AGENTS.length);
-  if (AGENTS[idx].status !== 'meeting') {
+  if (!AGENTS[idx].isCEO && AGENTS[idx].status !== 'meeting') {
     AGENTS[idx].status = AGENTS[idx].status === 'working' ? 'idle' : 'working';
     updateStatuses();
     updateAgentList();
   }
-}, 8000);
+}, 9000);
 
-// ==================== RESIZE & LOOP ====================
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -531,7 +615,6 @@ window.addEventListener('resize', () => {
 });
 
 const clock = new THREE.Clock();
-
 function animate() {
   requestAnimationFrame(animate);
   const delta = clock.getDelta();
@@ -540,11 +623,6 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-// Start
 updateAgentList();
 animate();
-
-// Hide loader
-setTimeout(() => {
-  document.getElementById('loader').classList.add('hidden');
-}, 800);
+setTimeout(() => document.getElementById('loader').classList.add('hidden'), 700);
